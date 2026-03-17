@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html ng-app="eventApp">
+<head>
+<title>Event Management SPA</title>
+
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular.min.js"></script>
+<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.2/angular-route.js"></script>
+
+<style>
+
+body{
+margin:0;
+font-family:'Segoe UI',sans-serif;
+background:#eef2f7;
+}
+
+header{
+background:linear-gradient(to right,#2a5298,#1e3c72);
+color:white;
+padding:15px;
+text-align:center;
+}
+
+nav a{
+color:white;
+margin:0 15px;
+text-decoration:none;
+font-weight:bold;
+}
+
+nav a:hover{
+color:#ffd369;
+}
+
+.container{
+max-width:1000px;
+margin:auto;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:20px;
+margin:15px 0;
+border-radius:10px;
+box-shadow:0 4px 12px rgba(0,0,0,0.1);
+transition:0.3s;
+}
+
+.card:hover{
+transform:translateY(-5px);
+}
+
+button{
+background:#2a5298;
+color:white;
+border:none;
+padding:10px 15px;
+border-radius:5px;
+cursor:pointer;
+margin-top:10px;
+}
+
+button:hover{
+background:#1e3c72;
+}
+
+input{
+width:100%;
+padding:10px;
+margin:8px 0;
+border-radius:5px;
+border:1px solid #ccc;
+}
+
+.search{
+margin-bottom:15px;
+}
+
+.success{
+color:green;
+font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>COLLEGE EVENT MANAGEMENT SYSTEM</h1>
+
+<nav>
+<a href="#!/">Home</a>
+<a href="#!/events">Events</a>
+<a href="#!/register">Register</a>
+<a href="#!/contact">Contact</a>
+</nav>
+
+</header>
+
+<div class="container">
+<div ng-view></div>
+</div>
+
+<script>
+
+var app = angular.module("eventApp",["ngRoute"]);
+
+/* ROUTING */
+
+app.config(function($routeProvider){
+
+$routeProvider
+
+.when("/",{
+template:`
+<div class="card">
+<h2>{{msg}}</h2>
+<p>Explore and register for exciting college events.</p>
+</div>
+`,
+controller:"homeCtrl"
+})
+
+.when("/events",{
+template:`
+
+<h2>All Events</h2>
+
+<input class="search" ng-model="searchText" placeholder="Search events...">
+
+<div ng-repeat="event in events | filter:searchText">
+
+<event-card></event-card>
+
+<a href="#!/details/{{event.id}}">
+<button>View Details</button>
+</a>
+
+</div>
+
+`,
+controller:"eventCtrl"
+})
+
+.when("/details/:id",{
+template:`
+
+<div class="card" ng-if="event">
+
+<h2>{{event.name}}</h2>
+
+<p><b>Date:</b> {{event.date}}</p>
+<p><b>Time:</b> {{event.time}}</p>
+<p><b>Location:</b> {{event.location}}</p>
+<p><b>Organizer:</b> {{event.organizer}}</p>
+
+<hr>
+
+<p><b>Description:</b></p>
+<p>{{event.description}}</p>
+
+<a href="#!/register">
+<button>Register Now</button>
+</a>
+
+</div>
+
+<div ng-if="!event">
+<p>Event not found</p>
+</div>
+
+`,
+controller:"detailCtrl"
+})
+
+.when("/register",{
+template:`
+
+<div class="card">
+<h2>Register</h2>
+
+<form ng-submit="submit()">
+
+<input type="text" ng-model="user.name" placeholder="Name" required>
+<input type="email" ng-model="user.email" placeholder="Email" required>
+
+<button type="submit">Register</button>
+
+</form>
+
+<p class="success">{{success}}</p>
+</div>
+
+`,
+controller:"registerCtrl"
+})
+
+.when("/contact",{
+template:`
+
+<div class="card">
+
+<h2>📞 Contact Us</h2>
+
+<p><b>College Name:</b> ABC Engineering College</p>
+<p><b>Phone:</b> +91 9876543210</p>
+<p><b>Email:</b> info@abccollege.com</p>
+<p><b>Address:</b> Rajkot, Gujarat, India</p>
+
+<hr>
+
+<p>For any queries regarding events, feel free to contact us during working hours.</p>
+
+</div>
+
+`
+})
+
+.otherwise({redirectTo:"/"});
+
+});
+
+
+/* SERVICE */
+
+app.service("eventService",function(){
+
+var events = [
+{
+id:1,
+name:"Tech Fest",
+date:"20 April",
+time:"10:00 AM",
+location:"Auditorium",
+organizer:"Computer Dept",
+description:"A technical festival with coding, robotics, and AI competitions."
+},
+{
+id:2,
+name:"Hackathon",
+date:"25 April",
+time:"9:00 AM",
+location:"Lab",
+organizer:"IT Club",
+description:"24-hour coding challenge to build innovative solutions."
+},
+{
+id:3,
+name:"Cultural Night",
+date:"30 April",
+time:"6:00 PM",
+location:"Main Hall",
+organizer:"Cultural Committee",
+description:"Music, dance, and entertainment performances."
+}
+];
+
+this.getEvents=function(){
+return events;
+}
+
+});
+
+
+/* CONTROLLERS */
+
+app.controller("homeCtrl",function($scope){
+$scope.msg="Welcome to Event Portal 🚀";
+});
+
+app.controller("eventCtrl",function($scope,eventService){
+$scope.events = eventService.getEvents();
+});
+
+app.controller("detailCtrl",function($scope,$routeParams,eventService){
+
+var id = parseInt($routeParams.id);
+
+var events = eventService.getEvents();
+
+$scope.event = events.find(function(e){
+return e.id === id;
+});
+
+});
+
+app.controller("registerCtrl",function($scope){
+$scope.submit=function(){
+$scope.success="Registration Successful!";
+};
+});
+
+
+/* DIRECTIVE */
+
+app.directive("eventCard",function(){
+return{
+template:`
+<div class="card">
+<h3>{{event.name | uppercase}}</h3>
+<p>{{event.date}} | {{event.time}}</p>
+<p>{{event.location}}</p>
+</div>
+`
+};
+});
+
+</script>
+
+</body>
+</html>
